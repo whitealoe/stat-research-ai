@@ -1,0 +1,57 @@
+# OpenAlex 논문 검색 기본 설정
+openalex:
+  keywords:
+    - Mathematical Statistics
+    - Statistical Inference
+    - Regression Analysis
+    - Survival Analysis
+    - Biostatistics
+    - Epidemiology
+    - Case-Control Studies
+    - Bayesian Statistics
+    - Statistical Machine Learning
+    - High-Dimensional Statistics
+  date_from: "2025-12-06"
+  date_to: "2026-12-06"
+  max_results: 30
+  timeout_seconds: 30
+  max_retries: 3
+  output_csv: "reports/openalex_results.csv"
+
+# 논문·검색 이력·분석 결과 SQLite 저장소
+database:
+  path: "data/papers.db"
+
+# 논문 초록 Ollama 분석 기본 설정
+summarizer:
+  input_csv: "reports/openalex_results.csv"
+  output_jsonl: "reports/analysis_results.jsonl"
+  benchmark_output_jsonl: "reports/model_benchmark.jsonl"
+  available_models:
+    - "qwen3:8b"
+    - "qwen3:14b"
+    - "qwen3.5:9b"
+    - "gemma4:12b"
+    - "gpt-oss:20b"
+    - "qwen3.8:27b"
+  model_roles:
+    relevance: "qwen3:8b"
+    general_summary: "qwen3:14b"
+    deep_analysis: "qwen3.5:9b"
+  benchmark_models:
+    - "qwen3:8b"
+    - "qwen3:14b"
+    - "qwen3.5:9b"
+    - "gemma4:12b"
+    - "gpt-oss:20b"
+    - "qwen3.8:27b"
+  base_url: "http://127.0.0.1:11434"
+  timeout_seconds: 300
+  max_retries: 2
+  retry_delay_seconds: 2
+  temperature: 0.1
+  context_length: 8192
+  max_output_tokens: 1400
+  chunk_size_tokens: 3500
+  chunk_overlap_tokens: 160
+  memory_reserve_gb: 4
