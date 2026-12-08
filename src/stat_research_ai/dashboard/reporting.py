@@ -9,6 +9,7 @@ from typing import Any
 
 
 FIELD_LABELS = {
+    "research_background": "연구 배경",
     "research_purpose": "연구 목적",
     "statistical_model": "통계 모형",
     "model_assumptions": "모형 가정",
@@ -16,6 +17,10 @@ FIELD_LABELS = {
     "main_equations": "주요 수식",
     "evaluation_metrics": "평가 지표",
     "main_results": "주요 결과",
+    "theoretical_properties": "이론적 성질",
+    "simulation_design": "시뮬레이션 설계",
+    "real_data_analysis": "실제 자료 분석",
+    "conclusions": "결론",
     "limitations": "한계",
     "future_research": "후속 연구",
 }
@@ -63,6 +68,9 @@ def build_markdown_report(
             ]
         )
         if analysis:
+            review_status = next((row.get("review_status", "unreviewed") for row in analyses.get(paper["paper_id"], []) if row.get("status") == "completed"), "unreviewed")
+            review_label = {"unreviewed": "미검토", "reviewed": "검토 완료", "revision_required": "수정 필요"}.get(review_status, "미검토")
+            sections.extend(["> AI 생성 초안 · 검토 상태: " + review_label, "", "인용 문자열 일치 확인과 의미적 정확성 평가는 별개입니다.", ""])
             for field, label in FIELD_LABELS.items():
                 sections.append(f"- **{label}:** {escape(_text(analysis.get(field)))}")
             evidence = analysis.get("evidence", [])
@@ -89,7 +97,9 @@ def build_csv_report(
     columns = [
         "paper_id", "title", "doi", "authors", "publication_date", "journal", "relevance_score",
         "is_favorite", "is_read", "research_purpose", "statistical_model", "model_assumptions",
-        "estimation_method", "main_equations", "evaluation_metrics", "main_results", "limitations", "future_research",
+        "research_background", "estimation_method", "main_equations", "evaluation_metrics", "main_results",
+        "theoretical_properties", "simulation_design", "real_data_analysis", "conclusions", "limitations", "future_research",
+        "ai_generated", "review_status",
     ]
     output = io.StringIO(newline="")
     writer = csv.DictWriter(output, fieldnames=columns, extrasaction="ignore")
@@ -97,6 +107,11 @@ def build_csv_report(
     for paper in papers:
         analysis = _latest_analysis(analyses, paper["paper_id"])
         row = {column: paper.get(column, "") for column in columns}
+        row["ai_generated"] = bool(analysis)
+        row["review_status"] = next(
+            (record.get("review_status", "unreviewed") for record in analyses.get(paper["paper_id"], []) if record.get("status") == "completed"),
+            "unreviewed" if analysis else "not_analyzed",
+        )
         for field in FIELD_LABELS:
             row[field] = _text(analysis.get(field)) if analysis else "확인 불가"
         writer.writerow(row)

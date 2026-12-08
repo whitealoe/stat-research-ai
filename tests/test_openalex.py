@@ -50,6 +50,30 @@ class FakeSession:
 
 
 class OpenAlexTests(unittest.TestCase):
+    def test_csv_failure_does_not_rewrite_completed_search_as_failed(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            db_path = root / "papers.sqlite"
+            config_path = root / "config.yaml"
+            config_path.write_text(yaml.safe_dump({
+                "openalex": {"keywords": ["survival"], "date_from": "2025-01-01",
+                             "date_to": "2025-12-31", "max_results": 5,
+                             "output_csv": str(root / "papers.csv")},
+                "database": {"path": str(db_path)},
+            }), encoding="utf-8")
+            paper = {"id": "https://openalex.org/W1", "doi": "10.1234/export", "title": "Export paper",
+                     "abstract_inverted_index": {"Text": [0]}, "matched_keywords": ["survival"]}
+            with patch("stat_research_ai.sources.openalex.search_papers", return_value=[paper]), \
+                 patch("stat_research_ai.sources.openalex.save_csv", side_effect=OSError("disk full")):
+                self.assertEqual(main(["--config", str(config_path)]), 1)
+            from stat_research_ai.storage.database import ResearchDatabase
+            with ResearchDatabase(db_path) as db:
+                run = db.search_history()[0]
+                self.assertEqual(run["status"], "completed")
+                self.assertEqual(run["result_count"], 1)
+                self.assertEqual(run["export_status"], "failed")
+                self.assertEqual(len(db.search_results(run["search_run_id"])), 1)
+
     def test_main_persists_search_history_and_papers_to_configured_database(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)

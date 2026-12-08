@@ -6,11 +6,51 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from stat_research_ai.analysis.summarizer import AnalysisStore
+from stat_research_ai.analysis.summarizer import AnalysisStore, read_papers_database
 from stat_research_ai.storage.database import DatabaseError, ResearchDatabase
 
 
 class ResearchDatabaseTests(unittest.TestCase):
+    def test_database_is_the_default_paper_input_source(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            store = AnalysisStore(Path(temp_dir) / "papers.sqlite")
+            store.upsert_paper({"doi": "10.55/one", "title": "One", "abstract": "A"})
+            store.upsert_paper({"doi": "10.55/two", "title": "Two", "abstract": "B"})
+            loaded = read_papers_database(store)
+            self.assertEqual({paper["title"] for paper in loaded}, {"One", "Two"})
+            self.assertTrue(all(paper["abstract"] for paper in loaded))
+            store.close()
+
+    def test_analysis_results_are_batched_and_review_state_is_persisted(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            store = AnalysisStore(Path(temp_dir) / "papers.sqlite")
+            ids = []
+            for n in range(35):
+                paper = {"doi": f"10.99/{n}", "title": f"Paper {n}", "abstract": "Abstract text."}
+                cache_key = f"cache-{n}"
+                ids.append(store.upsert_paper(paper))
+                store.start(cache_key, f"doi:10.99/{n}", f"hash-{n}", "qwen3:8b", "abstract", paper)
+                store.complete(cache_key, {"research_purpose": "확인 불가"})
+
+            statements = []
+            store.connection.set_trace_callback(statements.append)
+            baseline = {paper_id: store.analysis_results(paper_id) for paper_id in ids}
+            old_select_count = sum(statement.lstrip().upper().startswith("SELECT") for statement in statements)
+            self.assertEqual(sum(map(len, baseline.values())), len(ids))
+            statements.clear()
+            batched = store.analysis_results_many(ids)
+            new_select_count = sum(statement.lstrip().upper().startswith("SELECT") for statement in statements)
+            store.connection.set_trace_callback(None)
+            self.assertEqual(old_select_count, 2 * len(ids))
+            self.assertEqual(new_select_count, 2)  # 테이블 존재 여부 + 결과 일괄 조회
+            self.assertEqual(sum(map(len, batched.values())), len(ids))
+            store.set_review_status("cache-0", "reviewed")
+            store.set_review_status("cache-1", "revision_required")
+            self.assertEqual(store.analysis_results(ids[0])[0]["review_status"], "reviewed")
+            self.assertEqual(store.analysis_results(ids[1])[0]["review_status"], "revision_required")
+            self.assertEqual(store.analysis_results(ids[2])[0]["review_status"], "unreviewed")
+            store.close()
+
     def test_doi_and_title_duplicates_merge_without_merging_distinct_dois(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             db = ResearchDatabase(Path(temp_dir) / "papers.sqlite")
@@ -28,6 +68,22 @@ class ResearchDatabaseTests(unittest.TestCase):
             self.assertEqual(db.get_paper(title_only)["doi_norm"], "10.5/bayes")
             db.close()
 
+    def test_paper_list_filters_text_and_uses_safe_sort_options(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            db = ResearchDatabase(Path(temp_dir) / "papers.sqlite")
+            db.upsert_paper({"doi": "10.88/a", "title": "Zeta survival", "abstract": "Cox model", "publication_date": "2024-01-01"})
+            db.upsert_paper({"doi": "10.88/b", "title": "Alpha inference", "abstract": "Bayesian model", "publication_date": "2025-01-01"})
+
+            self.assertEqual(db.count_papers(title_query="Bayesian"), 1)
+            self.assertEqual(db.list_papers(title_query="Bayesian")[0]["title"], "Alpha inference")
+            self.assertEqual([row["title"] for row in db.list_papers(sort_by="title", descending=False)],
+                             ["Alpha inference", "Zeta survival"])
+            self.assertEqual([row["title"] for row in db.list_papers(sort_by="publication_date")],
+                             ["Alpha inference", "Zeta survival"])
+            with self.assertRaises(DatabaseError):
+                db.list_papers(sort_by="title; DROP TABLE papers")
+            db.close()
+
     def test_search_history_reuses_papers_and_keeps_each_run(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             db = ResearchDatabase(Path(temp_dir) / "papers.sqlite")
@@ -40,7 +96,7 @@ class ResearchDatabaseTests(unittest.TestCase):
             second_run = db.start_search("openalex", query)
             db.finish_search(
                 second_run,
-                [{"openalex_id": "https://openalex.org/W2", "doi": "https://doi.org/10.1234/A", "title": "Paper A", "matched_keywords": ["inference"]}],
+                [{"openalex_id": "https://openalex.org/W2", "doi": "https://doi.org/10.1234/A", "title": "Paper A updated", "matched_keywords": ["inference"]}],
             )
 
             self.assertEqual(db.connection.execute("SELECT COUNT(*) FROM papers").fetchone()[0], 1)
@@ -48,6 +104,8 @@ class ResearchDatabaseTests(unittest.TestCase):
             self.assertEqual(db.connection.execute("SELECT COUNT(*) FROM search_results").fetchone()[0], 2)
             self.assertEqual(db.search_history()[0]["status"], "completed")
             self.assertEqual(db.search_results(second_run)[0]["matched_keywords"], ["inference"])
+            self.assertEqual(db.search_export_rows(first_run)[0]["title"], "Paper A")
+            self.assertEqual(db.search_export_rows(second_run)[0]["title"], "Paper A updated")
             db.close()
 
     def test_favorite_read_and_relevance_are_managed_and_filtered(self):

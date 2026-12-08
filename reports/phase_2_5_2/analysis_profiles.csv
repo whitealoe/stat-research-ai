@@ -1,0 +1,5 @@
+﻿analysis_mode,arxiv_id,available_bytes,cache_hit,candidate_chunk_count,chunk_count,input_tokens,json_validation_failures,json_validation_seconds,max_process_rss_bytes,max_rss_bytes,mode,model,model_load_seconds,model_memory_bytes,ollama_calls,output_tokens,paper_key,paper_retry_count,parser_version,pdf_bytes,pdf_download_cache_hit,pdf_download_seconds,pdf_parse_seconds,prompt_eval_seconds,required_bytes,section_count,section_split_seconds,selected_chunk_count,source_pages,source_type,status,title,token_generation_seconds,total_time_seconds
+deep,1608.02158,,False,11,11,31364,0,0.0026153769867960364,102891520,102875136,deep,qwen3:8b,0.81998229,5801708093,16,16164,title:deep survival analysis,0,2.2,288885,False,0.11713374999817461,0.1337,61.599567,,15,0.0,11,13,full_text,,Deep Survival Analysis,801.073445,864.5454
+standard,,3740712960,,,,,,,,,,qwen3.5:9b,,,,,,,,,,,,,11934196727,,,,,,insufficient_memory,,,
+standard,,3740680192,,,,,,,,,,qwen3:8b,,,,,,,,,,,,,9520355460,,,,,,insufficient_memory,,,
+standard,,3740680192,,,,,,,,,,qwen3:14b,,,,,,,,,,,,,13571165861,,,,,,insufficient_memory,,,

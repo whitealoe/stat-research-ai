@@ -22,6 +22,8 @@ from typing import Any, Iterable
 import requests
 import yaml
 
+from stat_research_ai.sources.common import SearchRequest, SourceBatch
+
 
 OPENALEX_WORKS_URL = "https://api.openalex.org/works"
 PER_PAGE = 100  # OpenAlex 문서상 지원되는 페이지 크기 상한
@@ -242,6 +244,8 @@ class OpenAlexClient:
         self.max_retries = max_retries
         self.api_key = api_key or os.getenv("OPENALEX_API_KEY")
         self.session = session or requests.Session()
+        self.api_calls = 0
+        self.retries = 0
 
     def _get_json(self, params: dict[str, Any]) -> dict[str, Any]:
         """일시적인 네트워크·429·5xx 오류를 제한 횟수만큼 재시도합니다."""
@@ -251,7 +255,10 @@ class OpenAlexClient:
             headers["Authorization"] = f"Bearer {self.api_key}"
 
         for attempt in range(self.max_retries + 1):
+            if attempt:
+                self.retries += 1
             try:
+                self.api_calls += 1
                 response = self.session.get(
                     OPENALEX_WORKS_URL,
                     params=params,
@@ -330,6 +337,30 @@ class OpenAlexClient:
         for work in works:
             work["matched_keywords"] = [keyword]
         return works[:limit]
+
+
+class OpenAlexAdapter:
+    """기존 OpenAlexClient를 공통 학술 검색 인터페이스에 연결합니다."""
+
+    name = "openalex"
+
+    def __init__(self, client: OpenAlexClient | None = None, timeout_seconds: float = 30,
+                 max_retries: int = 3) -> None:
+        self.client = client or OpenAlexClient(timeout_seconds, max_retries)
+        self.api_calls = 0
+        self.retries = 0
+
+    def search(self, request: SearchRequest) -> SourceBatch:
+        before_calls, before_retries = getattr(self.client, "api_calls", 0), getattr(self.client, "retries", 0)
+        try:
+            papers = self.client.fetch_keyword(request.keyword, request.date_from, request.date_to, request.limit)
+        finally:
+            self.api_calls += getattr(self.client, "api_calls", 0)-before_calls
+            self.retries += getattr(self.client, "retries", 0)-before_retries
+        for paper in papers:
+            paper.setdefault("source", self.name)
+        return SourceBatch(self.name, papers, len(papers), getattr(self.client, "api_calls", 0)-before_calls,
+                           getattr(self.client, "retries", 0)-before_retries)
 
 
 def _interleave_keyword_results(
@@ -429,22 +460,48 @@ def save_csv(works: Iterable[dict[str, Any]], output_path: str | Path) -> int:
     return len(rows)
 
 
+def export_search_run(database: Any, search_run_id: str, output_path: str | Path) -> int:
+    """DB에 저장된 검색 결과를 CSV로 내보내고 별도 산출물 상태를 기록합니다."""
+    run = database.get_search(search_run_id)
+    if not run or run["status"] != "completed":
+        raise OpenAlexError(f"완료된 검색 실행을 찾을 수 없습니다: {search_run_id}")
+    try:
+        database.mark_search_export(search_run_id, "pending", str(output_path))
+        count = save_csv(database.search_export_rows(search_run_id), output_path)
+        database.mark_search_export(search_run_id, "completed", str(output_path))
+    except Exception as exc:
+        try:
+            database.mark_search_export(search_run_id, "failed", str(output_path), str(exc))
+        except Exception:
+            pass
+        raise OpenAlexError(f"검색은 DB에 저장됐지만 CSV 내보내기에 실패했습니다: {exc}") from exc
+    return count
+
+
 def main(argv: list[str] | None = None) -> int:
     """명령행에서 설정을 읽고 검색 결과를 CSV로 저장합니다."""
 
     parser = argparse.ArgumentParser(description="OpenAlex에서 논문을 검색해 CSV로 저장합니다.")
     parser.add_argument("--config", default="config.yaml", help="검색 설정 YAML 경로 (기본값: config.yaml)")
     parser.add_argument("--output", help="CSV 저장 위치 (설정 파일의 output_csv보다 우선)")
+    parser.add_argument("--export-search-run", help="새 검색 없이 완료된 DB 검색 결과를 CSV로 다시 내보낼 실행 ID")
     args = parser.parse_args(argv)
 
     database = None
     search_run_id: str | None = None
+    search_completed = False
     try:
         config = load_config(args.config)
         # 검색 실행 기록과 결과 논문을 요약 DB와 같은 파일에 저장합니다.
         from stat_research_ai.storage.database import DatabaseError, ResearchDatabase
 
         database = ResearchDatabase(config.database_path)
+        output = Path(args.output) if args.output else config.output_csv
+        if args.export_search_run:
+            count = export_search_run(database, args.export_search_run, output)
+            print(f"DB 검색 결과 {count}편을 내보냈습니다.")
+            print(f"CSV: {output.resolve()}")
+            return 0
         search_run_id = database.start_search(
             "openalex",
             {
@@ -454,12 +511,12 @@ def main(argv: list[str] | None = None) -> int:
                 "max_results": config.max_results,
             },
         )
-        output = Path(args.output) if args.output else config.output_csv
         works = search_papers(config)
-        count = save_csv(works, output)
         database.finish_search(search_run_id, works)
+        search_completed = True
+        count = export_search_run(database, search_run_id, output)
     except (OpenAlexError, RuntimeError) as exc:
-        if database is not None and search_run_id is not None:
+        if database is not None and search_run_id is not None and not search_completed:
             try:
                 database.finish_search(search_run_id, status="failed", error=str(exc))
             except DatabaseError:

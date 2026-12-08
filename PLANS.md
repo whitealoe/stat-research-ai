@@ -1,3 +1,114 @@
+# StatResearch AI 개발 진행 상황
+
+## Phase 2.5.2 — 로컬 AI 및 PDF 분석 성능 최적화 (2026-12-08)
+
+- Quick/Standard/Deep 모드를 config와 Streamlit에서 선택할 수 있게 했습니다. 모드·모델 digest·프롬프트·파서·생성 설정별로 분석 및 chunk 캐시를 나눕니다.
+- PDF에서 별도 abstract 열이 비어도 Abstract 섹션을 Quick 모드 입력으로 사용하도록 보완했습니다. Standard 모드는 식별한 핵심 섹션만 분석하고 생략/미식별 섹션을 결과에 보입니다. Deep은 본문 Map-Reduce를 유지합니다.
+- 실제 측정에서 Reduce가 지운 주장을 임의로 재생성하지 않도록, 동일한 근거가 있는 Map 주장만 복구하고 서로 다른 주장끼리는 확인 불가로 남기는 검증 단계를 추가했습니다. Reduce 입력을 최대 5개 Map 결과 단위로 묶습니다.
+- 실제 Qwen3:8B 표준 모드 3편 동일 조건 전후 합계가 1,174초에서 1,110초로 5.5% 감소했습니다. 논문별 변화는 -8.7%, -13.3%, +21.8%라 속도 향상이 모든 논문에 동일하게 나타나지는 않았습니다. 추정 정확도는 검증 골드가 없어 주장하지 않습니다.
+- 실제 공개 PDF 3편을 Qwen3.5:9B, Qwen3:8B, Qwen3:14B로 순차 비교했습니다. 처리시간·토큰·메모리·JSON 안정성과 원문 인용 문자열 일치를 저장했습니다. 14B에서 Ollama generation duration 1건이 해당 호출 벽시계 시간보다 길게 보고되어 그 실행의 generation token/s는 유효하지 않다고 표시하도록 수정했습니다.
+- Quick PDF 실제 실행과 동일 요청 재시도로 캐시를 확인했습니다. 첫 분석은 Ollama 1회/32.44초, 두 번째는 모델 호출 없이 DB 캐시 적중/0.04초였습니다. SQLite 완료 저장은 해당 실행에서 0.00156초였습니다. 실패 후 성공한 chunk만 재사용하는 동작은 회귀 테스트로 검증했습니다.
+- 사용자 기본 DB를 온라인 백업하고 원본과 백업 모두 `integrity_check=ok`, 논문 30편·분석 3건을 읽기 전용으로 확인했습니다. 실제 벤치마크는 격리 임시 DB를 썼습니다.
+- 전체 회귀 테스트 99개 통과, `compileall` 성공. 비교 보고서는 [PHASE_2_5_2_REPORT.md](PHASE_2_5_2_REPORT.md), 프로파일 설명은 [PERFORMANCE_PROFILE.md](PERFORMANCE_PROFILE.md), 실제 CSV/JSONL은 `reports/phase_2_5_2/`에 있습니다.
+- 제한: 의미적 정확성은 골드셋이 없어 평가하지 않았습니다. PDF 섹션 파서가 일부 논문의 Methods/Results/Conclusion을 안정적으로 분리하지 못해 Standard에서 생략할 수 있습니다. 분석 세션 실행별 속도 변동도 관찰되어 표본 3편의 단회 결과를 일반화하지 않습니다.
+
+---
+
+## Phase 2.5.1 — 잔여 검증 및 릴리스 안정화 (2026-12-08)
+
+- C harness를 전용 실행기로 보강했습니다. 실제 공개 8페이지 PDF의 Streamlit 업로드, 페이지 파싱, Qwen3:8B 원문 분석, DB 조회까지 수행했고 정상 종료 코드 `0`을 확인했습니다.
+- G 제어 장애 주입: 학술 API 429/503/timeout 후 복구, Ollama 호환 임시 localhost endpoint의 연결 timeout→복구와 잘못된 JSON 거부, 별도 worker subprocess 비정상 종료 및 큐 재복구를 확인했습니다. 사용 중 Ollama 서비스는 중단하지 않았습니다.
+- H 실제 Streamlit 서버를 격리 DB로 종료·재시작했습니다. running 검색 job이 worker에 의해 복구되어 실제 OpenAlex 검색 3편을 저장했습니다. 이전 완료 분석, 즐겨찾기·읽음·검토 상태와 SQLite 무결성이 유지됐고 동일 검색 재실행 후에도 논문 수는 3편이었습니다.
+- 기존 백업을 임시 복사본으로 복원해 30편/분석 3건과 복원본 대시보드 통계를 확인했습니다. 백업 파일 및 사용자 기본 DB는 변경하지 않았습니다.
+- 실제 브라우저에서 검색, 상세·분석 결과, 검토, 상태 저장, Markdown/CSV/JSONL 다운로드 컨트롤을 검사했습니다. JSONL 파일 내용은 직접 파싱했습니다. 브라우저 저장 경로에서 Markdown/CSV 파일을 재열기는 미검증입니다.
+- 공식 정확도 평가용 사람 검증 evaluation gold가 없어 `BLOCKED` 상태를 유지합니다. 실사용 Ollama daemon outage는 영향을 피하려고 주입하지 않았고, protocol stub만으로 분리 검증했습니다.
+- 최종 결과 및 harness 오류 분석: [PHASE_2_5_1_REPORT.md](PHASE_2_5_1_REPORT.md), 갱신된 릴리스 상태: [RELEASE_READINESS.md](RELEASE_READINESS.md).
+- 회귀 테스트 90개 통과(87 기존 + 3 신규), `compileall`과 신규 작업의 `git diff --check` 통과. 기존 staged 문서/소스의 whitespace 경고는 보존하고 별도 기록했습니다.
+
+---
+
+## Phase 2.4.5 — 전체 시스템 최종 통합 검증 (2026-12-08)
+
+- 실제 OpenAlex·PubMed·arXiv endpoint 연결과 Streamlit 검색 작업을 격리 DB로 실행했습니다. 검색 5편 및 세 출처 기록, Qwen3:8B 초록 3편 분석, 캐시·검토 상태, PDF 다운로드·원문 분석, 사용자 PDF 업로드·원문 분석, 보고서 다운로드, SQLite 재조회/무결성을 확인했습니다.
+- 모델 평가 UI에서 실제 초록 입력을 사용해 Qwen3.5:9B 및 Qwen3:8B를 순차 벤치마크했습니다. 결과 JSONL 저장·조회/다운로드 UI와 분리 Python 프로세스에서 작업/DB 재조회도 확인했습니다. Qwen3:14B는 정확한 초록 실험에서 설정된 메모리 예약 기준 때문에 안전하게 건너뛰었습니다.
+- Phase2.4.3 비동기 작업 큐 도입 후 기존 라이브 검증기가 버튼 직후 DB를 조회하던 문제를 발견해 작업 완료까지 대기하도록 수정했습니다. C 시나리오는 실제 사용자 PDF 업로드와 AI 결과 저장 확인 후 임시 테스트 harness의 JSON 출력에서 import 오류가 있었습니다. 애플리케이션 흐름 실패는 아니며 보고서에서 별도 표기합니다.
+- 전체 자동 테스트 87개 통과. 실제 scenario A/B/C/D/F 및 모델 벤치마크 UI는 실행 경로를 확인했습니다. 사람 검증 evaluation 골드가 없어 공식 정확도 수치를 만들지 않았고, 라이브 API/Ollama 장애 복구와 전체 Streamlit 프로세스 재기동은 실행하지 않았습니다.
+- `VERIFIED` 판정은 부여하지 않습니다. Phase 3 전에 사람이 검증한 골드로 E 평가 및 별도 복구/재시작 리허설을 완료하는 것을 권고합니다.
+- 상세 판정 및 사용자 실행 항목: `RELEASE_READINESS.md`; 시나리오 기록: `TEST_PLAN.md`; 기능별 상태: `FEATURE_MATRIX.md`.
+
+---
+
+## Phase 2.4.4 모델 벤치마크 및 골드셋 평가 UI (2026-12-07)
+
+- 완료: 모델 평가 화면에서 설치 모델 조회, 논문/초록·PDF 범위 선택, 기존 순차 벤치마크 서비스를 통한 작업 등록과 JSONL 결과 조회·다운로드를 연결했습니다.
+- 완료: 분야별 공개 논문을 위한 필드별 골드 답·원문 근거 입력, AI 후보 초안/사람 검증 분리, development/evaluation 분할, 버전 관리, 사람 의미 판정 및 오류 유형 저장을 구현했습니다.
+- 완료: 공식 자동 점수는 사람이 확인한 evaluation 골드 중 비어 있지 않은 정답만 사용합니다. 검증 골드가 없거나 빈 골드만 있으면 평가 실행을 차단합니다.
+- 완료: 대응 모델 지표, CSV/Markdown 내보내기, 기존 골드 스키마의 비파괴 열 추가, DB 백업 및 JSONL 중복 재시도 처리를 연결했습니다.
+- 당시 검증: 전체 테스트 87개 통과, compileall 성공. 후속 Phase 2.4.5에서 실제 모델 벤치마크 UI를 확인했으며, 공식 점수용 실제 사람 검증 골드는 아직 없습니다.
+- 상세: `PHASE_2_4_4_REPORT.md`; 기능별 판정: `FEATURE_MATRIX.md`.
+
+---
+
+## Phase 2.4.3 — 작업 실행 관리 및 시스템 상태
+
+- SQLite `research_jobs`, `research_job_items`, `research_job_logs`를 추가했습니다. 상태는 pending/running/completed/failed/cancelled이며 활성 idempotency key와 DB transaction으로 중복 등록 및 동시 claim을 막습니다.
+- Streamlit 검색·관련성 평가·초록/원문 분석은 영속 대기열에 들어갑니다. OS lock으로 DB당 worker와 Ollama 호출을 프로세스 간 한 번에 하나만 허용합니다.
+- 논문별 상태·전체 진행률·완료 항목의 실제 평균 처리 시간을 표시하고, 취소 플래그/안전 경계 반영, 실패 항목만 재시도, 프로세스 재시작 시 running 항목 복구를 구현했습니다. 완료 논문과 분석 캐시는 유지합니다.
+- 작업 관리에 요청형 시스템 상태(Ollama localhost, SQLite quick_check, OpenAlex/PubMed/arXiv API, 메모리·디스크) 및 통합 로그 조회를 연결했습니다. 외부 상태 probe는 실제 사용자 버튼을 눌렀을 때만 수행합니다.
+- DB 스키마 추가 전에 `data/backups/papers_before_phase_2_4_3_20261207.db` 온라인 백업을 만들고 `integrity_check=ok`, 논문 30편·분석 3건을 확인했습니다. 스키마 적용 뒤에도 같은 건수와 무결성 `ok`를 확인했습니다.
+- 현재 검증은 모의/단위 및 AppTest 중심입니다. 실제 API·Ollama 작업 worker, 장시간 모델 호출 중 취소, 강제 프로세스 종료 후 복구, 외부 health endpoint 응답은 실측하지 않았습니다. `VERIFIED` 판정은 하지 않았습니다.
+- 검증 결과: 회귀 테스트 82개, `compileall`, `git diff --check` 통과.
+- 보고서: `PHASE_2_4_3_REPORT.md`; 기능표: `FEATURE_MATRIX.md`.
+
+# Phase 2.4.2 — Streamlit 대시보드 완성 (구현 완료, 후속 통합 검증 남음)
+
+- 대시보드·논문 검색·논문 보관함·AI 분석·분석 검토·모델 평가·작업 관리·환경 설정의 8개 메뉴와 기존 서비스/DB 호출 연결을 구현했습니다.
+- 검색 화면에서 선택 논문 상세/분석 이동, 검색 조건 보존, DB 기반 목록·통계, 필터·페이지네이션을 확인했습니다. 사용자 대시보드 기본값은 `dashboard_preferences.json`에 저장하며 `config.yaml`은 변경하지 않습니다.
+- 전체 72개 회귀 테스트, `compileall`, `git diff --check`를 통과했습니다. 실제 브라우저에서는 임시 DB를 사용해 검색 결과에서 AI 분석 화면으로 이동하고 설정 저장 메시지를 확인했습니다.
+- 범위 제한: 이번 브라우저 세션에서 새 API 검색/Ollama 분석/OS 재시작은 실행하지 않았습니다. 전체 사용자 E2E를 `VERIFIED`로 표시하지 않았습니다.
+- 남은 UX: 취소 가능한 백그라운드 작업과 세부 진행률, 시스템 상태 및 통합 로그, 설정의 전체 config 편집, 분석 내용 수정·버전 비교, 새 PDF 기반 논문 생성 흐름.
+- 상세: `PHASE_2_4_2_REPORT.md`, 전체 상태: `FEATURE_MATRIX.md`.
+
+# Phase 2.4.1 — 핵심 기능 통합 (구현 완료, 후속 UX 과제 남음)
+
+- 전체 코드·데이터 구조를 확인한 뒤 현재 SQLite를 `data/backups/papers_before_phase_2_4_1_20261207.db`로 온라인 백업했습니다. 백업 `PRAGMA integrity_check=ok`; 기존 `.venv`를 유지했습니다.
+- 논문 보관함에 제목·초록 필터, 페이지네이션과 출판일·관련성·제목 정렬을 추가했습니다. SQLite 정렬 열을 허용 목록으로 제한하고 와일드카드 검색을 escape합니다.
+- Streamlit 프로세스 안의 Ollama 관련성 평가와 초록/원문 요약 호출을 공용 lock으로 직렬화하고, 다른 세션이 5초 내 lock을 얻지 못하면 재시도 안내를 보여줍니다.
+- `README.md`의 `--role relevance|general_summary|deep_analysis`를 실제 CLI 옵션(`general_summary|deep_analysis`)과 맞췄습니다.
+- 변경 전 전체 회귀 68개 통과. 변경 후 회귀 70개 통과, `compileall`, `git diff --check`, CLI `--help`를 통과했습니다.
+- 실제 검증 스크립트 `scripts/validate_phase_2_4_1_live.py`가 Streamlit AppTest UI에서 OpenAlex/PubMed/arXiv 검색 5편, Qwen3:8B 관련성 평가 및 초록 분석 3편, arXiv PDF 13페이지 파싱·원문 분석, 캐시 재사용, 검토/즐겨찾기/읽음, 보고서 컨트롤, SQLite 재접속을 완료했습니다. 기본 DB 대신 임시 DB와 PDF 경로를 사용했습니다.
+- 판정은 `INTEGRATION_TESTED`입니다. AppTest 기반이므로 수동 브라우저 세션과 OS 프로세스 재시작을 검증한 `VERIFIED`로 확대하지 않았습니다. 사용자 PDF 업로드 실제 UI(C), 사람 검증 골드 평가(E), 실제 장애 복구(G), 백업 복구 리허설은 미실시입니다.
+- 상세: `PHASE_2_4_1_REPORT.md`, `FEATURE_MATRIX.md`, `INTEGRATION_PLAN.md`, `TEST_PLAN.md`.
+- 이번 범위에서 RAG, 개인 맞춤 추천, Research Gap, 정기 자동화는 추가하지 않았습니다.
+
+---
+
+## Phase 2.3 — 통계학 논문 분석 품질 평가 (완료, 2026-12-07)
+
+- 완료: 공개 논문 ID·scope·검토자·원문 근거·버전·`development/evaluation` 분할을 보존하는 사람 작성 골드셋 구조를 추가했습니다. 사람 검증이 없는 평가 골드는 점수 계산에서 제외합니다.
+- 완료: 동일 논문·scope 기준 모델 대응 비교, 필드별 및 전체 Precision/Recall/F1, 수치 결과 비교, lexical hallucination proxy, JSON 필수 구조 유효율, 인용 문자열 일치, 시간·토큰 속도·Ollama 모델 메모리를 저장합니다.
+- 완료: 인용 존재 검사와 사람의 의미적 근거 판정을 구분하고, 사람 판정 및 오류 유형 빈도를 별도 저장합니다. 모델·모델 digest·입력 hash·prompt/parser 버전·생성 설정을 기록합니다. 과거 기록에서 값이 없으면 없음을 표시합니다.
+- 완료: 대시보드에서 골드 정답 직접 입력·수정, 평가 실행, 결과/모델 평균 확인, CSV/Markdown 내보내기를 제공합니다. 모델 평균은 공통 논문·scope에 대해서만 계산합니다.
+- 데이터 보호: 기존 SQLite의 품질 테이블 첫 생성 전 온라인 백업을 만들고 무결성을 검사합니다. 골드 정답 수정본은 버전별 snapshot으로 계속 보존합니다.
+- 회귀 검증: 희귀 질환 조건을 모형 가정으로 오분류, OR/HR/율비를 평가 지표로 오분류, 연구 설계 조건을 모형 가정으로 분류, `undergraduate-level`을 `graduate-level`로 바꾼 과거 오류 4개를 자동 비교 테스트에 넣었습니다.
+- 검증: 전체 회귀 테스트 68개, `compileall`, `git diff --check`, `config.yaml` 로딩을 통과했습니다.
+- 제한: 기존 벤치마크에는 사람 검증 골드셋이 없어 모델 품질 수치는 아직 산출하지 않았습니다. 테스트용 합성 정답은 기능 회귀에만 쓰며 성능 보고에 사용하지 않습니다. 자동 정규화 점수와 환각률은 의미 평가가 아닌 lexical proxy입니다.
+- 상세: `AUDIT.md`의 Phase 2.3 점검 기록을 참조하세요.
+
+---
+
+## Phase 2.2 — PDF 원문 수집 및 분석
+
+상태: 구현 및 통합 검증 완료 (2026-12-07)
+
+- 완료: 공개 arXiv/OpenAlex OA 후보 확인, 안전 제한을 적용한 다운로드, 사용자 PDF 업로드, SHA-256 파일 재사용, SQLite PDF 상태 및 페이지/섹션/좌표 파싱 결과 저장.
+- 완료: PyMuPDF 파서, Docling 선택 인터페이스, 섹션·페이지 경계를 기존 Map-Reduce 분석기로 연결, 초록/원문 캐시 범위와 프롬프트 버전 분리.
+- 완료: 연구 배경·이론 성질·시뮬레이션·실제 자료·결론 분석 필드, 페이지 근거 이동 및 원문/AI 초안 나란히 표시.
+- 검증: 회귀 테스트 61개, `compileall`, `git diff --check` 통과. arXiv 실제 검색 5편, 다운로드·파싱 5편, Qwen3:8B 원문 Map-Reduce 분석 5편 완료. 상세·근거·수식 경고는 `reports/phase2_2_pdf_validation.md`와 JSON에 기록.
+- 실측 시간: 414.22초, 552.63초, 580.26초, 886.78초, 1220.37초. 이 설정의 실제 측정치이며 다른 문서·모델의 시간으로 일반화하지 않습니다.
+- 제한: 수식·표·그림 식별은 휴리스틱이며 원본 구조 복원을 보증하지 않음. Europe PMC의 OA subset 문서 검토는 완료했으며 PDF가 아닌 XML 원문 파서는 별도 범위.
+- 산출물: `reports/phase2_2_pdf_validation.json`.
+
 # StatResearch AI 개발 계획
 
 ## 목표
@@ -15,14 +126,17 @@ OpenAlex, PubMed, arXiv에서 관심 분야 논문을 찾고, 중복과 관련�
 ### 2. 논문 검색과 정규화
 
 - OpenAlex 검색 어댑터와 CSV 저장을 구현했습니다. 설정 파일에서 키워드, 출판일 구간, 최대 결과 수를 지정하며 DOI·제목 중복을 제거합니다.
-- PubMed와 arXiv 어댑터를 이어서 구현합니다.
-- 출처별 응답을 공통 논문 데이터 구조로 변환합니다.
-- 검색 기간과 분야·키워드를 설정할 수 있게 합니다.
+- PubMed 공식 E-utilities와 arXiv 공식 Atom API 어댑터를 구현하고 공통 `SourceAdapter` 인터페이스로 연결했습니다.
+- 대시보드와 `run_multi_search.py`에서 세 출처를 선택·실행하며 한 출처 오류가 다른 검색을 중단하지 않습니다.
+- 출처별·키워드별 수집 한도와 가중치, 검색 캐시 만료 시간을 `config.yaml`에서 조정할 수 있습니다.
 
 ### 3. 중복 제거와 관련성 평가
 
-- DOI를 우선 사용하고, DOI가 없을 때 정규화 제목을 이용해 중복을 판별합니다.
-- 키워드 기반 선별을 먼저 구현하고 AI 기반 평가를 추가 가능한 구조로 둡니다.
+- DOI, PMID, 버전 없는 arXiv ID와 정규화 제목을 이용해 중복을 판별합니다. 서로 다른 DOI와 arXiv preprint/출판판은 제목만으로 병합하지 않습니다.
+- 출처별 메타데이터 스냅샷과 arXiv 출판 DOI 관계 후보를 별도 보존합니다.
+- 가중 라운드로빈 통합, 키워드 선별, 선택적 Ollama embedding 재정렬, Ollama 관련성 평가를 구현했습니다.
+- 5개 기준(주제·방법론·이론·최신성·재현성), 복수 논문 유형, 근거 및 확인 불가 상태를 저장합니다. 최신성은 출판일 기준 설정된 반감기로 계산합니다.
+- 사용자의 관련/비관련 라벨 및 P@K, Recall@K, nDCG@K 측정 도구를 구현했습니다. 유효한 수동 라벨을 아직 충분히 모으지 않아 실사용 검색 품질 지표는 측정하지 않았습니다.
 
 ### 4. SQLite 저장과 논문 상태
 
@@ -43,14 +157,16 @@ OpenAlex, PubMed, arXiv에서 관심 분야 논문을 찾고, 중복과 관련�
 - 관련성 평가 모델 역할 설정은 있지만 AI 관련성 점수 산출은 별도 단계에서 연결해야 합니다.
 - 초록에 없는 항목은 `확인 불가`로 표시하고 분석 범위 및 입력 해시를 결과에 기록합니다.
 - SQLite에 완료·실패·진행 상태를 저장해 중복 분석을 건너뛰고, 실패 또는 중단된 건은 재실행 시 복구합니다.
-- 현재 분석 범위는 초록이며 원문 기반 분석은 PDF 처리 단계에서 추가합니다.
+- 초록 분석과 공개 PDF 원문 분석은 서로 다른 scope·입력 해시·prompt 버전으로 캐시합니다. 원문은 페이지 경계를 보존해 Map-Reduce 분석합니다.
 - 근거를 확인할 수 없는 정보는 `확인 불가`로 표시하고 가능한 경우 페이지와 섹션을 기록합니다.
 
-### 6. 공개 PDF 수집과 본문 처리
+### 6. 공개 PDF 수집과 본문 처리 — 완료
 
-- 공개 접근 여부를 확인한 논문만 수집합니다.
-- PDF에서 페이지 및 섹션 정보를 보존해 본문을 추출합니다.
-- 접근 실패, 본문 추출 실패, 초록만 분석한 상태를 별도로 관리합니다.
+- arXiv 공개 PDF, OpenAlex의 OA 표시 링크, 사용자 업로드를 지원합니다. URL/IP/리다이렉션/크기/timeout/MIME/PDF signature 검증과 SHA-256 중복 재사용을 적용합니다.
+- PyMuPDF로 페이지별 텍스트·좌표·섹션과 표/그림/수식 후보를 보존하고 SQLite에 처리 상태를 저장합니다. 선택적 Docling 인터페이스를 제공합니다.
+- 대시보드에서 PDF 상태, 분석 범위, 페이지 이동, 원문 인용과 AI 해석을 나란히 확인합니다. 파싱 실패 시 초록 분석을 선택할 수 있습니다.
+- `reports/phase2_2_pdf_validation.md`에 기록한 공개 arXiv 통계 논문 5편을 실제 다운로드·파싱·Qwen3:8B 분석했습니다. 모두 완료했으며 정확한 인용·수치·수식·주요 방법명 검사에서 12개 필드를 확인 불가로 낮췄습니다. 전문가의 의미 정확도 검토는 하지 않았습니다.
+- Europe PMC OA subset 문서를 검토했으나 전용 XML 원문 어댑터는 없습니다. OpenAlex 링크 정책은 테스트했지만 실제 다운로드 검증은 arXiv에서 수행했습니다. 수식·표·그림 식별은 휴리스틱입니다.
 
 ### 7. Streamlit 대시보드
 
@@ -84,5 +200,36 @@ OpenAlex, PubMed, arXiv에서 관심 분야 논문을 찾고, 중복과 관련�
 
 ## 현재 구현 상태
 
-OpenAlex 키워드 검색, 날짜 필터, `article`·`preprint` 유형 필터, DOI·정규화 제목 중복 제거, 재시도 가능한 API 오류 처리, UTF-8 CSV 저장과 SQLite 검색 이력을 구현했습니다. SQLite 논문 저장소는 논문·출처 ID·검색 결과·사용자 상태·관련성 평가·AI 분석 결과를 저장하고 기존 분석 캐시를 보존해 이관합니다. Ollama 분석, JSONL 내보내기, 페이지·섹션 보존형 Map-Reduce 요약, 모델 벤치마크 및 Streamlit 검색·요약 대시보드를 구현했습니다. PubMed·arXiv 검색 연동, 관련성 점수 자동 산출, PDF 다운로드·추출, 정기 보고서 자동화는 아직 구현하지 않았습니다.
+OpenAlex·PubMed·arXiv 검색, SQLite 출처별 메타데이터와 검색 이력, Ollama 주제 관련성 평가, Map-Reduce 초록·PDF 원문 분석, 모델 벤치마크 및 Streamlit 대시보드를 구현했습니다. 정기 보고서 자동화는 아직 구현하지 않았습니다.
+
+### 2026-12-07 코드·시스템 점검 기록
+
+- `AUDIT.md`에 문서와 구현 비교, 15개 점검 항목, 심각도별 문제 및 개선 순서를 기록했습니다.
+- 회귀 테스트 35개 통과, Python 컴파일 및 `config.yaml` 로딩 통과. Ollama 실제 호출은 실행 환경의 localhost 접근 제한으로, OpenAlex 실제 API 호출은 이번 점검에서 수행하지 않았습니다.
+- 점검 결과: Critical 0, High 0, Medium 3, Low 3. 가장 먼저 처리할 검토 과제는 AI 결과의 의미적 정확성 평가, CSV/SQLite 간 저장 일관성, 대시보드의 분석 이력 N+1 조회입니다.
+- 이번 점검은 코드 리뷰와 계획 반영만 수행했으며 기능 코드 변경은 하지 않았습니다.
+
+### Phase 2.0 시스템 안정화 완료 (2026-12-07)
+
+- 실제 OpenAlex 검색→SQLite→DB 기반 CSV 내보내기→Ollama 8B 요약 3편→대시보드 저장소 조회 smoke test를 임시 DB에서 완료했습니다. OpenAlex 10편 검색, 초록 10편, 3편 분석 성공, SQLite 무결성 통과. 모델별 실측 상세와 한계는 `AUDIT.md`에 기록했습니다.
+- 분석 결과 AI 생성 초안 표시, 세 가지 사람 검토 상태 및 필드별 근거 표시를 추가했습니다. 기존 분석 결과는 마이그레이션 후 `미검토` 상태입니다.
+- SQLite를 기준 저장소로 삼고 검색 상태와 CSV 내보내기 상태를 분리했습니다. 검색 시점 메타데이터 스냅샷을 보존하며 실패한 내보내기를 DB에서 재생성할 수 있습니다. 요약 CLI 기본 입력도 SQLite입니다.
+- 분석 결과 일괄 조회, 25편 페이지 이동, 보고서 논문 선택, prompt_eval_count 기반 문서 내 분할 보정을 추가했습니다.
+- 기존 DB는 스키마 변경 전 두 개의 SQLite 온라인 백업을 만들고 추가 열 방식으로 마이그레이션했습니다. 기존 데이터 건수와 DB 무결성을 확인했습니다.
+- 의존성 버전 명세 `requirements.txt` 및 설치 안내, 외부 링크 scheme/도메인 확인과 일반 텍스트 렌더링을 추가했습니다.
+- 검증: 회귀 테스트 41개 통과, compileall 및 diff 검사 통과. 합성 35편 DB fixture에서 100회 반복한 분석 목록 조회는 기존 7,000 SELECT/0.026153초에서 200 SELECT/0.008559초로 측정됐습니다. 이 성능 측정은 작은 fixture 결과이며 전체 앱 응답 속도 추정치가 아닙니다.
+- 미해결: 요약 의미의 전문가 검증, 영속 토큰 보정, 실제 브라우저 전체 세션 및 부하 시험은 추가 검증이 필요합니다. PubMed·arXiv·PDF·RAG는 이번 단계에서 추가하지 않았습니다.
+
+### Phase 2.1 다중 출처 검색 엔진 완료 (2026-12-07)
+
+- 공통 검색 요청/결과 자료형과 OpenAlex, NCBI PubMed E-utilities, arXiv Atom API 어댑터를 구현했습니다. 출처별 실패를 격리하고 API 호출·재시도·경과 시간 및 오류를 검색 이력에 남깁니다.
+- 출처/키워드 가중 교차 통합과 출처×키워드 수집량을 config로 관리합니다. 출처 검색 캐시는 기본 24시간 TTL이며 대시보드/CLI 모두 사용합니다.
+- DOI/PMID/arXiv ID/제목 중복 제거와 출처별 메타데이터 보존을 추가했습니다. arXiv와 출판 논문은 별도 논문으로 남기고 확인된 arXiv DOI는 관계로 연결합니다.
+- 키워드 1차 선별, 선택적 Ollama embedding, 순차 관련성 평가, 항목별 근거/상태·복수 유형 분류, 기준별 가중치 재계산, 사용자 라벨 및 P@K·Recall@K·nDCG@K 지원을 추가했습니다.
+- 검색 직후 자동 평가 모드는 `search.relevance.auto_evaluate_after_search`로 대시보드와 CLI에서 켜거나 끌 수 있습니다. 기본은 `false`이며 수동 평가도 지원합니다.
+- 설정된 출처/키워드 수집량 및 관련성 평가 옵션을 [`config.yaml`](config.yaml)에서 관리하며, CLI는 `run_multi_search.py`, UI는 Streamlit에서 실행합니다.
+- 스키마 추가 전 `data/backups/papers_before_phase_2_1_20261207_160224.db` 온라인 백업을 생성했습니다. 기존 DB는 행 삭제 없이 테이블을 추가하고 기존 30개 논문 출처를 backfill했습니다. 기존 검색 1건 및 DB 무결성 `ok` 확인.
+- 검증: 모의 회귀 테스트 51개, compileall, diff 검사 통과. 세 실제 API 각각 2편을 요청했으며 OpenAlex 1회, PubMed 2회, arXiv 1회 응답·재시도 0회; 임시 SQLite 통합 검색은 세 출처 합계 5편, 무결성 `ok`였습니다. 공개 arXiv 초록 1편을 qwen3:8b로 실제 평가해 JSON 응답 1회, 50.97초를 측정했습니다. 초록 근거가 없는 주제 관련성은 확인 불가라 최종 점수는 null로 남았습니다.
+- 모의 시험에는 부분 실패, 출처 중복/관계, 가중 순서, 검색·AI 캐시, 사용자 라벨 지표가 포함됩니다. 실제 API 실패/복구와 다량의 사용자 판정 기반 P@K·Recall@K·nDCG@K는 실측하지 않았습니다. embedding 선택 경로도 별도 실제 모델 시험 전입니다.
+- 사용된 공식 API 문서: [NCBI E-utilities](https://www.ncbi.nlm.nih.gov/books/NBK25497/), [arXiv API](https://info.arxiv.org/help/api/user-manual.html).
 

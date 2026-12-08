@@ -1,0 +1,680 @@
+{
+  "source": "arXiv API",
+  "query": "survival analysis",
+  "api_calls": 1,
+  "model": "qwen3:8b",
+  "papers": [
+    {
+      "arxiv_id": "1608.02158",
+      "title": "Deep Survival Analysis",
+      "landing_page_url": "https://arxiv.org/abs/1608.02158",
+      "status": "parsed",
+      "sha256": "fdfa19d72b58324bed740d3e0265e19f3502cffd125b07e591415aa7dcd9ab1c",
+      "bytes": 288885,
+      "pdf": "data/pdf/fdfa19d72b58324bed740d3e0265e19f3502cffd125b07e591415aa7dcd9ab1c.pdf",
+      "pages": 13,
+      "sections": 6,
+      "text_characters": 32492,
+      "warnings": [
+        "수식·표·그림 식별은 텍스트 및 배치 휴리스틱이며 정확한 구조 복원을 보장하지 않습니다."
+      ],
+      "analysis_status": "completed",
+      "analysis_seconds": 414.22,
+      "chunk_count": 4,
+      "model": "qwen3:8b",
+      "retested_with_current_model": true,
+      "prompt_version": "paper-analysis-map-reduce-v3",
+      "stats": {
+        "analyzed": 1,
+        "failed": 0
+      },
+      "analysis": {
+        "conclusions": "확인 불가",
+        "estimation_method": "Deep survival analysis on the entire data from a large metropolitan hospital",
+        "evaluation_metrics": [
+          "일치도(concordance)를 사용하여 모델 성능을 평가한다.",
+          "예측 우도(predictive likelihood)를 사용하여 모델의 예측 능력을 평가한다."
+        ],
+        "evidence": [
+          {
+            "field": "research_background",
+            "page_end": 9,
+            "page_start": 9,
+            "quote": "Missing data is a core challenge of electronic health record data analysis and temporal analysis.",
+            "section": "results",
+            "page_verified_against_pdf": true
+          },
+          {
+            "field": "research_purpose",
+            "page_end": 10,
+            "page_start": 10,
+            "quote": "We introduce a new method for survival analysis built to handle the inherent characteristics of EHR data.",
+            "section": "discussion",
+            "page_verified_against_pdf": true
+          },
+          {
+            "field": "estimation_method",
+            "page_end": 10,
+            "page_start": 10,
+            "quote": "We estimate deep survival analysis on the entire data from a large metropolitan hospital in a matter of hours.",
+            "section": "discussion",
+            "page_verified_against_pdf": true
+          },
+          {
+            "field": "evaluation_metrics",
+            "page_end": 10,
+            "page_start": 10,
+            "quote": "Concordance (%)",
+            "section": "results",
+            "page_verified_against_pdf": true
+          }
+        ],
+        "future_research": "확인 불가",
+        "limitations": "확인 불가",
+        "main_equations": [
+          "확인 불가"
+        ],
+        "main_results": "확인 불가",
+        "model_assumptions": [
+          "확인 불가"
+        ],
+        "real_data_analysis": "확인 불가",
+        "research_background": "Missing data is a core challenge of electronic health record data analysis and temporal analysis.",
+        "research_purpose": "We introduce a new method for survival analysis built to handle the inherent characteristics of EHR data.",
+        "simulation_design": [
+          "확인 불가"
+        ],
+        "statistical_model": "확인 불가",
+        "theoretical_properties": [
+          "확인 불가"
+        ],
+        "unknown_information": [
+          "확인 불가",
+          "statistical_model: named method terms are not present in the field's verified quote, so the claim was withheld."
+        ]
+      },
+      "analysis_fields_present": [
+        "conclusions",
+        "estimation_method",
+        "evaluation_metrics",
+        "evidence",
+        "future_research",
+        "limitations",
+        "main_equations",
+        "main_results",
+        "model_assumptions",
+        "real_data_analysis",
+        "research_background",
+        "research_purpose",
+        "simulation_design",
+        "statistical_model",
+        "theoretical_properties",
+        "unknown_information"
+      ],
+      "verified_evidence_count": 4,
+      "equation_output": [
+        "확인 불가"
+      ],
+      "safety_downgraded_fields": [
+        "statistical_model"
+      ],
+      "exact_page_evidence_count": 5,
+      "unresolved_page_evidence_count": 0,
+      "analysis_scope": "full_text"
+    },
+    {
+      "arxiv_id": "2402.01955",
+      "title": "OPSurv: Orthogonal Polynomials Quadrature Algorithm for Survival Analysis",
+      "landing_page_url": "https://arxiv.org/abs/2402.01955",
+      "status": "parsed",
+      "sha256": "245df373e6bf691f162b9fb701943bcc282e0a394ee2573d57c17e2560d3d976",
+      "bytes": 1589124,
+      "pdf": "data/pdf/245df373e6bf691f162b9fb701943bcc282e0a394ee2573d57c17e2560d3d976.pdf",
+      "pages": 13,
+      "sections": 10,
+      "text_characters": 48330,
+      "warnings": [
+        "p. 3: 수식 문자가 손실되었을 가능성이 있어 원본 PDF 확인이 필요합니다.",
+        "p. 4: 수식 문자가 손실되었을 가능성이 있어 원본 PDF 확인이 필요합니다.",
+        "수식·표·그림 식별은 텍스트 및 배치 휴리스틱이며 정확한 구조 복원을 보장하지 않습니다."
+      ],
+      "analysis_status": "completed",
+      "analysis_seconds": 552.63,
+      "chunk_count": 6,
+      "model": "qwen3:8b",
+      "retested_with_current_model": true,
+      "prompt_version": "paper-analysis-map-reduce-v3",
+      "stats": {
+        "analyzed": 1,
+        "failed": 0
+      },
+      "analysis": {
+        "conclusions": "확인 불가",
+        "estimation_method": "확인 불가",
+        "evaluation_metrics": [
+          "확인 불가"
+        ],
+        "evidence": [
+          {
+            "field": "model_assumptions",
+            "page_end": 3,
+            "page_start": 3,
+            "quote": "Fe(0|x) = 0",
+            "section": "methods",
+            "page_verified_against_pdf": true
+          }
+        ],
+        "future_research": "확인 불가",
+        "limitations": "확인 불가",
+        "main_equations": [
+          "확인 불가"
+        ],
+        "main_results": "확인 불가",
+        "model_assumptions": [
+          "Fe(0|x) = 0",
+          "fe(t|x) = d/dt Fe(t|x)"
+        ],
+        "real_data_analysis": "확인 불가",
+        "research_background": "확인 불가",
+        "research_purpose": "확인 불가",
+        "simulation_design": [
+          "확인 불가"
+        ],
+        "statistical_model": "확인 불가",
+        "theoretical_properties": [
+          "확인 불가"
+        ],
+        "unknown_information": [
+          "확인 불가"
+        ]
+      },
+      "analysis_fields_present": [
+        "conclusions",
+        "estimation_method",
+        "evaluation_metrics",
+        "evidence",
+        "future_research",
+        "limitations",
+        "main_equations",
+        "main_results",
+        "model_assumptions",
+        "real_data_analysis",
+        "research_background",
+        "research_purpose",
+        "simulation_design",
+        "statistical_model",
+        "theoretical_properties",
+        "unknown_information"
+      ],
+      "verified_evidence_count": 1,
+      "equation_output": [
+        "확인 불가"
+      ],
+      "safety_downgraded_fields": [
+        "main_equations",
+        "main_results"
+      ],
+      "exact_page_evidence_count": 1,
+      "unresolved_page_evidence_count": 0,
+      "analysis_scope": "full_text"
+    },
+    {
+      "arxiv_id": "1809.02403",
+      "title": "Deep Recurrent Survival Analysis",
+      "landing_page_url": "https://arxiv.org/abs/1809.02403",
+      "status": "parsed",
+      "sha256": "585be1be6b30bf68f2c9394851c308e458bc5b5190643b3237a5b56e7ac1aa32",
+      "bytes": 1879042,
+      "pdf": "data/pdf/585be1be6b30bf68f2c9394851c308e458bc5b5190643b3237a5b56e7ac1aa32.pdf",
+      "pages": 8,
+      "sections": 6,
+      "text_characters": 42530,
+      "warnings": [
+        "수식·표·그림 식별은 텍스트 및 배치 휴리스틱이며 정확한 구조 복원을 보장하지 않습니다."
+      ],
+      "analysis_status": "completed",
+      "analysis_seconds": 580.26,
+      "chunk_count": 6,
+      "model": "qwen3:8b",
+      "retested_with_current_model": true,
+      "prompt_version": "paper-analysis-map-reduce-v3",
+      "stats": {
+        "analyzed": 1,
+        "failed": 0
+      },
+      "analysis": {
+        "conclusions": "DRSA 모델은 사건 분석 분야에서 기존의 강력한 기반 모델들에 비해 유의미한 성능 향상을 보이며, 시간에 따른 유연한 모델링이 가능하다는 점에서 효과적인 모델로 입증되었다.",
+        "estimation_method": "DRSA 모델은 ANLP 손실(Lz)과 크로스 엔트로피 손실(Lc)을 기반으로 학습",
+        "evaluation_metrics": [
+          "확인 불가"
+        ],
+        "evidence": [
+          {
+            "field": "research_background",
+            "page_end": 1,
+            "page_start": 1,
+            "quote": "The goal of survival analysis is to estimate the time until occurrence of the particular event of interest, which can be regarded as a regression problem (Lee and Wang 2003; Wu, Yeh, and Chen 2015).",
+            "section": "abstract",
+            "page_verified_against_pdf": true
+          },
+          {
+            "field": "research_background",
+            "page_end": 1,
+            "page_start": 1,
+            "quote": "It can also be viewed as to predict the probability of the event occurring over the whole timeline (Wang et al. 2016; Lee et al. 2018).",
+            "section": "abstract",
+            "page_verified_against_pdf": true
+          },
+          {
+            "field": "research_purpose",
+            "page_end": 1,
+            "page_start": 1,
+            "quote": "Moreover, few works consider sequential patterns within the feature space.",
+            "section": "abstract",
+            "page_verified_against_pdf": true
+          },
+          {
+            "field": "statistical_model",
+            "page_end": 7,
+            "page_start": 7,
+            "quote": "we proposed a deep recurrent neural network with novel modeling view for conditional hazard rate prediction.",
+            "section": "conclusion",
+            "page_verified_against_pdf": true
+          },
+          {
+            "field": "estimation_method",
+            "page_end": 7,
+            "page_start": 7,
+            "quote": "our model optimizes over two loss functions, i.e., the ANLP loss Lz and the cross entropy loss Lc.",
+            "section": "results",
+            "page_verified_against_pdf": true
+          },
+          {
+            "field": "main_results",
+            "page_end": 6,
+            "page_start": 6,
+            "quote": "our DRSA model achieved the best C-index scores with significant improvements on all the datasets, which proves the effectiveness of our model.",
+            "section": "results",
+            "page_verified_against_pdf": true
+          },
+          {
+            "field": "conclusions",
+            "page_end": 7,
+            "page_start": 7,
+            "quote": "we proposed a deep recurrent neural network with novel modeling view for conditional hazard rate prediction.",
+            "section": "conclusion",
+            "page_verified_against_pdf": true
+          }
+        ],
+        "future_research": "확인 불가",
+        "limitations": "확인 불가",
+        "main_equations": [
+          "확인 불가"
+        ],
+        "main_results": "DRSA 모델은 모든 방법 중 가장 높은 C-index와 ANLP 점수를 달성하며, 다른 모델들에 비해 유의미한 성능 향상을 보여주었다. 또한, DRSA 모델은 사건 발생 시간 예측에서 다른 일반적인 머신러닝 모델들보다 상대적으로 더 나은 성능을 보였다.",
+        "model_assumptions": [
+          "확인 불가"
+        ],
+        "real_data_analysis": "확인 불가",
+        "research_background": "생존 분석의 목적은 특정 이벤트의 발생 시간을 추정하는 것으로, 이는 회귀 문제로 간주할 수 있으며 (Lee and Wang 2003; Wu, Yeh, and Chen 2015), 전체 시간선 내 이벤트 발생 확률을 예측하는 문제로도 볼 수 있다 (Wang et al. 2016; Lee et al. 2018).",
+        "research_purpose": "이 논문은 기존의 생존 분석 방법이 데이터 분할 기반 통계를 사용하거나 시간에 따른 이벤트 확률 분포에 사전 가정을 두고 있다는 점에서 한계가 있으며, 특징 공간 내에서의 시퀀스 패턴을 고려하지 않는다는 문제를 지적하고, 이를 해결하기 위해 깊은 학습과 생존 분석을 결합한 새로운 모델을 제안한다.",
+        "simulation_design": [
+          "확인 불가"
+        ],
+        "statistical_model": "DRSA (Deep Recurrent Survival Analysis) 모델",
+        "theoretical_properties": [
+          "확인 불가"
+        ],
+        "unknown_information": [
+          "확인 불가",
+          "evaluation_metrics: named method terms are not present in the field's verified quote, so the claim was withheld."
+        ]
+      },
+      "analysis_fields_present": [
+        "conclusions",
+        "estimation_method",
+        "evaluation_metrics",
+        "evidence",
+        "future_research",
+        "limitations",
+        "main_equations",
+        "main_results",
+        "model_assumptions",
+        "real_data_analysis",
+        "research_background",
+        "research_purpose",
+        "simulation_design",
+        "statistical_model",
+        "theoretical_properties",
+        "unknown_information"
+      ],
+      "verified_evidence_count": 7,
+      "equation_output": [
+        "확인 불가"
+      ],
+      "safety_downgraded_fields": [
+        "main_equations",
+        "evaluation_metrics"
+      ],
+      "exact_page_evidence_count": 8,
+      "unresolved_page_evidence_count": 0,
+      "analysis_scope": "full_text"
+    },
+    {
+      "arxiv_id": "1611.00817",
+      "title": "Gaussian Processes for Survival Analysis",
+      "landing_page_url": "https://arxiv.org/abs/1611.00817",
+      "status": "parsed",
+      "sha256": "18cd48b1c5bf8f27e51298ba195b5acab592490329827e80385d3b1a3a898725",
+      "bytes": 1130103,
+      "pdf": "data/pdf/18cd48b1c5bf8f27e51298ba195b5acab592490329827e80385d3b1a3a898725.pdf",
+      "pages": 13,
+      "sections": 3,
+      "text_characters": 41551,
+      "warnings": [
+        "p. 4: 수식 문자가 손실되었을 가능성이 있어 원본 PDF 확인이 필요합니다.",
+        "p. 12: 수식 문자가 손실되었을 가능성이 있어 원본 PDF 확인이 필요합니다.",
+        "수식·표·그림 식별은 텍스트 및 배치 휴리스틱이며 정확한 구조 복원을 보장하지 않습니다."
+      ],
+      "analysis_status": "completed",
+      "analysis_seconds": 886.78,
+      "chunk_count": 6,
+      "model": "qwen3:8b",
+      "retested_with_current_model": true,
+      "prompt_version": "paper-analysis-map-reduce-v3",
+      "stats": {
+        "analyzed": 1,
+        "failed": 0
+      },
+      "analysis": {
+        "conclusions": "확인 불가",
+        "estimation_method": "A MCMC algorithm to perform inference and an approximation scheme based on random Fourier features to make computations faster.",
+        "evaluation_metrics": [
+          "Experimental results on synthetic and real data showing that the model performs better than competing models such as Cox proportional hazards, ANOVA-DDP and random survival forests.",
+          "C-index is used to evaluate the predictive accuracy of the models.",
+          "A larger C-index indicates the model is better at predicting which patient dies first by observing the covariates."
+        ],
+        "evidence": [
+          {
+            "field": "research_background",
+            "page_end": 1,
+            "page_start": 1,
+            "quote": "Survival analysis is a branch of statistics focused on the study of time-to-event data, usually called survival times.",
+            "section": "abstract",
+            "page_verified_against_pdf": true
+          },
+          {
+            "field": "research_purpose",
+            "page_end": 1,
+            "page_start": 1,
+            "quote": "We introduce a semi-parametric Bayesian model for survival analysis. The model is centred on a parametric baseline hazard, and uses a Gaussian process to model variations away from it nonparametrically, as well as dependence on covariates.",
+            "section": "abstract",
+            "page_verified_against_pdf": true
+          },
+          {
+            "field": "estimation_method",
+            "page_end": 1,
+            "page_start": 1,
+            "quote": "We propose a MCMC algorithm to perform inference and an approximation scheme based on random Fourier features to make computations faster.",
+            "section": "abstract",
+            "page_verified_against_pdf": true
+          },
+          {
+            "field": "evaluation_metrics",
+            "page_end": 1,
+            "page_start": 1,
+            "quote": "We report experimental results on synthetic and real data, showing that our model performs better than competing models such as Cox proportional hazards, ANOVA-DDP and random survival forests.",
+            "section": "abstract",
+            "page_verified_against_pdf": true
+          },
+          {
+            "field": "simulation_design",
+            "page_end": 2,
+            "page_start": 2,
+            "quote": "We demonstrate the performance of our method experimentally by using synthetic and real data.",
+            "section": "abstract",
+            "page_verified_against_pdf": true
+          },
+          {
+            "field": "research_background",
+            "page_end": 8,
+            "page_start": 8,
+            "quote": "We call a pair admissible if it can be ordered. If both survival times are right-censored i.e. δi = δj = 0 it is impossible to order them, we have the same problem if the smallest of the survival times in a pair is censored, i.e. Ti < Tj and δi = 0.",
+            "section": "abstract",
+            "page_verified_against_pdf": true
+          },
+          {
+            "field": "research_purpose",
+            "page_end": 8,
+            "page_start": 8,
+            "quote": "Given just covariates Xi, Xj and the status δi, δj, the model has to predict if Ti < Tj or the other way around.",
+            "section": "abstract",
+            "page_verified_against_pdf": true
+          },
+          {
+            "field": "main_equations",
+            "page_end": 8,
+            "page_start": 8,
+            "quote": "We compute the C-index by considering the number of pairs which were correctly sorted by the model, given the covariates, over the number of admissible pairs.",
+            "section": "abstract",
+            "page_verified_against_pdf": true
+          },
+          {
+            "field": "evaluation_metrics",
+            "page_end": 8,
+            "page_start": 8,
+            "quote": "A larger C-index indicates the model is better at predicting which patient dies first by observing the covariates.",
+            "section": "abstract",
+            "page_verified_against_pdf": true
+          }
+        ],
+        "future_research": "확인 불가",
+        "limitations": "확인 불가",
+        "main_equations": [
+          "확인 불가"
+        ],
+        "main_results": "확인 불가",
+        "model_assumptions": [
+          "확인 불가"
+        ],
+        "real_data_analysis": "확인 불가",
+        "research_background": "Survival analysis is a branch of statistics focused on the study of time-to-event data, usually called survival times. This type of data appears in a wide range of applications such as failure times in mechanical systems, death times of patients in a clinical trial or duration of unemployment in a population. One of the main objectives of survival analysis is the estimation of the so-called survival function and the hazard function.",
+        "research_purpose": "We introduce a semi-parametric Bayesian model for survival analysis. The model is centred on a parametric baseline hazard, and uses a Gaussian process to model variations away from it nonparametrically, as well as dependence on covariates. Our framework does not impose unnecessary constraints in the hazard rate or in the survival function. Furthermore, our model handles left, right and interval censoring mechanisms common in survival analysis.",
+        "simulation_design": [
+          "Synthetic data is used to demonstrate the performance of the model.",
+          "The model is tested on real data to show its effectiveness."
+        ],
+        "statistical_model": "확인 불가",
+        "theoretical_properties": [
+          "확인 불가"
+        ],
+        "unknown_information": [
+          "확인 불가",
+          "statistical_model: named method terms are not present in the field's verified quote, so the claim was withheld.",
+          "conclusions: named method terms are not present in the field's verified quote, so the claim was withheld."
+        ]
+      },
+      "analysis_fields_present": [
+        "conclusions",
+        "estimation_method",
+        "evaluation_metrics",
+        "evidence",
+        "future_research",
+        "limitations",
+        "main_equations",
+        "main_results",
+        "model_assumptions",
+        "real_data_analysis",
+        "research_background",
+        "research_purpose",
+        "simulation_design",
+        "statistical_model",
+        "theoretical_properties",
+        "unknown_information"
+      ],
+      "verified_evidence_count": 9,
+      "equation_output": [
+        "확인 불가"
+      ],
+      "safety_downgraded_fields": [
+        "main_results",
+        "model_assumptions",
+        "real_data_analysis",
+        "conclusions",
+        "statistical_model"
+      ],
+      "exact_page_evidence_count": 11,
+      "unresolved_page_evidence_count": 0,
+      "analysis_scope": "full_text"
+    },
+    {
+      "arxiv_id": "2305.00621",
+      "title": "Proper Scoring Rules for Survival Analysis",
+      "landing_page_url": "https://arxiv.org/abs/2305.00621",
+      "status": "parsed",
+      "sha256": "e1eab7f0bf83d2e621660d12d2c72e286b858e8f742614668002118b393e5b3b",
+      "bytes": 558815,
+      "pdf": "data/pdf/e1eab7f0bf83d2e621660d12d2c72e286b858e8f742614668002118b393e5b3b.pdf",
+      "pages": 18,
+      "sections": 5,
+      "text_characters": 58438,
+      "warnings": [
+        "p. 4: 수식 문자가 손실되었을 가능성이 있어 원본 PDF 확인이 필요합니다.",
+        "p. 6: 수식 문자가 손실되었을 가능성이 있어 원본 PDF 확인이 필요합니다.",
+        "p. 13: 수식 문자가 손실되었을 가능성이 있어 원본 PDF 확인이 필요합니다.",
+        "p. 14: 수식 문자가 손실되었을 가능성이 있어 원본 PDF 확인이 필요합니다.",
+        "p. 16: 수식 문자가 손실되었을 가능성이 있어 원본 PDF 확인이 필요합니다.",
+        "p. 17: 수식 문자가 손실되었을 가능성이 있어 원본 PDF 확인이 필요합니다.",
+        "수식·표·그림 식별은 텍스트 및 배치 휴리스틱이며 정확한 구조 복원을 보장하지 않습니다."
+      ],
+      "analysis_status": "completed",
+      "analysis_seconds": 1220.37,
+      "chunk_count": 8,
+      "model": "qwen3:8b",
+      "retested_with_current_model": true,
+      "prompt_version": "paper-analysis-map-reduce-v3",
+      "stats": {
+        "analyzed": 1,
+        "failed": 0
+      },
+      "analysis": {
+        "conclusions": "확인 불가",
+        "estimation_method": "확인 불가",
+        "evaluation_metrics": [
+          "pinball loss",
+          "logarithmic score"
+        ],
+        "evidence": [
+          {
+            "field": "research_purpose",
+            "page_end": 4,
+            "page_start": 4,
+            "quote": "We investigate the extensions of the scoring rules for survival analysis. In Sec. 4.1, we consider quantile regression and survival analysis based on quantile regression. In Secs. 4.2–4.4, we consider distribution regression and survival analysis based on distribution regression.",
+            "section": "introduction",
+            "page_verified_against_pdf": true
+          },
+          {
+            "field": "evaluation_metrics",
+            "page_end": 1,
+            "page_start": 1,
+            "quote": "pinball loss",
+            "section": "introduction",
+            "page_verified_against_pdf": true
+          },
+          {
+            "field": "evaluation_metrics",
+            "page_end": 1,
+            "page_start": 1,
+            "quote": "logarithmic score",
+            "section": "abstract",
+            "page_verified_against_pdf": true
+          },
+          {
+            "field": "main_results",
+            "page_end": 5,
+            "page_start": 5,
+            "quote": "The estimation model combining Portnoy’s estimator, linear regression, and the grid search algorithm can recover the true probability distribution F if there is a sufficient number of data points.",
+            "section": "introduction",
+            "page_verified_against_pdf": true
+          },
+          {
+            "field": "theoretical_properties",
+            "page_end": 13,
+            "page_start": 13,
+            "quote": "Note that this equation holds with equality.",
+            "section": "conclusion",
+            "page_verified_against_pdf": true
+          }
+        ],
+        "future_research": "확인 불가",
+        "limitations": "확인 불가",
+        "main_equations": [
+          "확인 불가"
+        ],
+        "main_results": "The estimation model combining Portnoy’s estimator, linear regression, and the grid search algorithm can recover the true probability distribution F if there is a sufficient number of data points. The IR algorithm performs the best among the quantile regression-based survival analysis models.",
+        "model_assumptions": [
+          "확인 불가"
+        ],
+        "real_data_analysis": "확인 불가",
+        "research_background": "확인 불가",
+        "research_purpose": "We investigate the extensions of the scoring rules for survival analysis. In Sec. 4.1, we consider quantile regression and survival analysis based on quantile regression. In Secs. 4.2–4.4, we consider distribution regression and survival analysis based on distribution regression.",
+        "simulation_design": [
+          "확인 불가"
+        ],
+        "statistical_model": "확인 불가",
+        "theoretical_properties": [
+          "The expectation of the SPortnoy score is compared under different conditions of F and ˆF."
+        ],
+        "unknown_information": [
+          "확인 불가"
+        ]
+      },
+      "analysis_fields_present": [
+        "conclusions",
+        "estimation_method",
+        "evaluation_metrics",
+        "evidence",
+        "future_research",
+        "limitations",
+        "main_equations",
+        "main_results",
+        "model_assumptions",
+        "real_data_analysis",
+        "research_background",
+        "research_purpose",
+        "simulation_design",
+        "statistical_model",
+        "theoretical_properties",
+        "unknown_information"
+      ],
+      "verified_evidence_count": 5,
+      "equation_output": [
+        "확인 불가"
+      ],
+      "safety_downgraded_fields": [
+        "main_equations",
+        "model_assumptions"
+      ],
+      "exact_page_evidence_count": 5,
+      "unresolved_page_evidence_count": 0,
+      "analysis_scope": "full_text"
+    }
+  ],
+  "generation_settings": {
+    "model": "qwen3:8b",
+    "context_length": 8192,
+    "max_output_tokens": 1900,
+    "chunk_size_tokens": 3500,
+    "chunk_overlap_tokens": 160,
+    "max_retries": 1
+  },
+  "summary": {
+    "public_pdfs_downloaded": 5,
+    "pdfs_parsed": 5,
+    "full_text_analyses_completed": 5,
+    "analysis_failures": 0,
+    "semantic_accuracy_expert_reviewed": false,
+    "database_integrity_check": "ok",
+    "fields_downgraded_by_exact_citation_numeric_formula_or_named_method_check": 12
+  }
+}

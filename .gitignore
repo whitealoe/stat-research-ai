@@ -1,14 +1,34 @@
+# Python 환경
 .venv/
+venv/
 __pycache__/
-*.py[cod]
-.DS_Store
+*.pyc
+.pytest_cache/
+
+# 환경변수 및 보안
 .env
 .env.*
 !.env.example
-data/*.db
-data/*.db-*
-data/*.sqlite*
+
+# 데이터베이스
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# 논문 및 백업 데이터
+data/backups/
 data/pdf/*
 !data/pdf/.gitkeep
-reports/*.csv
-reports/*.jsonl
+
+# 벤치마크 결과
+reports/dashboard_benchmarks/
+
+# AI 모델
+*.gguf
+*.safetensors
+
+# 로그 및 임시 파일
+*.log
+.DS_Store

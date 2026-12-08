@@ -18,12 +18,54 @@ openalex:
   max_retries: 3
   output_csv: "reports/openalex_results.csv"
 
+# 다중 학술 출처 검색과 관련성 평가
+search:
+  enabled_sources: [openalex, pubmed, arxiv]
+  source_weights:
+    openalex: 1.0
+    pubmed: 1.0
+    arxiv: 0.8
+  per_keyword_limit: 30
+  keyword_weights: {}
+  keyword_limits: {}
+  cache_ttl_hours: 24
+  relevance:
+    enabled: true
+    auto_evaluate_after_search: false
+    max_ai_candidates: 10
+    minimum_score: 0.0
+    embedding_model: ""
+    recency_half_life_days: 1095
+    weights:
+      topic_relevance: 0.35
+      statistical_method_relevance: 0.25
+      theoretical_contribution: 0.15
+      recency: 0.15
+      reproducibility: 0.10
+
 # 논문·검색 이력·분석 결과 SQLite 저장소
 database:
   path: "data/papers.db"
 
+# 공개 PDF 수집 및 PyMuPDF 파싱 제한
+pdf:
+  storage_path: "data/pdf"
+  max_size_mb: 50
+  timeout_seconds: 30
+  max_redirects: 5
+  max_pages: 500
+  parser: "pymupdf"
+  remove_repeated_margin_lines: true
+
+# 논문 분석 품질 평가: 직접 확인한 동의어만 추가하며 자동 생성 목록을 정답으로 쓰지 않습니다.
+quality_evaluation:
+  evaluator_version: "quality-evaluator-v1"
+  aliases: {}
+
 # 논문 초록 Ollama 분석 기본 설정
 summarizer:
+  # quick: 초록, standard: 핵심 섹션, deep: 전체 원문 Map-Reduce
+  analysis_mode: deep
   input_csv: "reports/openalex_results.csv"
   output_jsonl: "reports/analysis_results.jsonl"
   benchmark_output_jsonl: "reports/model_benchmark.jsonl"
@@ -54,4 +96,4 @@ summarizer:
   max_output_tokens: 1400
   chunk_size_tokens: 3500
   chunk_overlap_tokens: 160
-  memory_reserve_gb: 4
+  memory_reserve_gb: 2

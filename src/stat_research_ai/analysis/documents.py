@@ -141,6 +141,16 @@ def get_source_sections(paper: dict[str, Any], prefer_full_text: bool = True) ->
     abstract = paper.get("abstract")
     if isinstance(abstract, str) and abstract.strip():
         return "abstract", [SourceSection("Abstract", abstract.strip())]
+    # PDF 업로드/파싱 결과에는 초록이 별도 열이 아닌 섹션 목록에만 있을 수 있습니다.
+    for field in ("sections", "sections_json", "pages", "pages_json"):
+        for item in _decode_section_list(paper.get(field)):
+            name = str(item.get("section") or item.get("heading") or "").strip().casefold()
+            text = item.get("text") or item.get("content") or ""
+            if name in {"abstract", "summary", "초록", "요약"} and isinstance(text, str) and text.strip():
+                return "abstract", [SourceSection(
+                    "Abstract", text.strip(), _to_int(item.get("page_start") or item.get("page")),
+                    _to_int(item.get("page_end") or item.get("page")),
+                )]
     return "metadata_only", []
 
 
@@ -220,7 +230,8 @@ def chunk_document(
     # 인접한 짧은 섹션은 입력 크기 한도 안에서 함께 묶어 불필요한 모델 호출을 줄입니다.
     merged: list[DocumentChunk] = []
     for chunk in raw_chunks:
-        if merged and merged[-1].estimated_tokens + chunk.estimated_tokens <= max_tokens:
+        if (merged and merged[-1].estimated_tokens + chunk.estimated_tokens <= max_tokens
+                and merged[-1].page_start == chunk.page_start and merged[-1].page_end == chunk.page_end):
             previous = merged[-1]
             names = list(dict.fromkeys(previous.section.split(" / ") + [chunk.section]))
             starts = [page for page in (previous.page_start, chunk.page_start) if page is not None]
@@ -248,3 +259,32 @@ def chunk_document(
         DocumentChunk(i, item.section, item.text, item.page_start, item.page_end, item.estimated_tokens)
         for i, item in enumerate(merged)
     ]
+
+
+def select_standard_sections(sections: list[SourceSection]) -> tuple[list[SourceSection], list[str]]:
+    """표준 분석에 필요한 중심 섹션을 고르고 식별되지 않거나 생략된 구간을 기록합니다."""
+    categories = {
+        "abstract": ("abstract", "초록"),
+        "methods": ("method", "material", "statistical analysis", "estimation", "방법", "통계 분석"),
+        "results": ("result", "finding", "결과"),
+        "conclusion": ("conclusion", "summary", "결론"),
+        "theory": ("theory", "theoretical", "asymptotic", "이론"),
+        "simulation": ("simulation", "시뮬레이션"),
+        "data_analysis": ("data analysis", "application", "case study", "real data", "자료 분석"),
+    }
+    def category(name: str) -> str | None:
+        lowered = name.casefold()
+        for label, anchors in categories.items():
+            if any(anchor in lowered for anchor in anchors):
+                return label
+        return None
+
+    selected = [section for section in sections if category(section.name) is not None]
+    if not selected:
+        return sections, ["섹션 구분 불확실: 원문 전체를 유지함"]
+    selected_categories = {category(section.name) for section in selected}
+    omitted = sorted({section.name for section in sections if section not in selected})
+    omitted.extend(f"{label} 섹션을 PDF에서 식별하지 못함" for label in categories
+                   if label in {"abstract", "methods", "results", "conclusion"}
+                   and label not in selected_categories)
+    return selected, omitted

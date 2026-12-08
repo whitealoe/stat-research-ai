@@ -25,6 +25,8 @@ StatResearch AI는 통계학 연구와 학습을 돕는 개인용 논문 리서�
 - `src/stat_research_ai/pdf/`: 공개 PDF 수집과 본문 처리
 - `src/stat_research_ai/analysis/`: Ollama 연결과 분석 프롬프트
 - `src/stat_research_ai/dashboard/`: Streamlit 화면, 서비스 연결, 보고서 내보내기
+- `src/stat_research_ai/dashboard/jobs.py`: SQLite 영속 작업 큐, 단일 worker, 복구·취소·재시도·실행 로그
+- `src/stat_research_ai/dashboard/health.py`: Ollama/학술 API/SQLite/시스템 자원 상태 확인
 - `src/stat_research_ai/storage/`: SQLite 논문·검색 이력·관련성·사용자 상태 저장소
 - `config/`: 사용자가 수정할 설정
 - `data/`: 로컬 데이터베이스와 PDF 파일
